@@ -6,6 +6,7 @@ import { compareSchedules, issueSchedule, verifySchedule } from "./programme-arc
 import { followup, triage } from "./triage.js";
 import { issueVenue, venueReview, verifyVenue } from "./screen-log.js";
 import { issueRecovery, recovery, verifyRecovery } from "./recovery-cases.js";
+import { issueRevisit, revisit, revisitChanges, revisitPublic, verifyRevisit } from "./revisit.js";
 import { auditIntake } from "./intake-audit.js";
 import { changes } from "./reconciliation.js";
 import { key, time } from "./activity.js";
@@ -17,6 +18,9 @@ const commands: Record<string, string[]> = {
   "verify-venue": ["schedule", "log", "audit"],
   recover: ["report", "tickets", "cutoff", "output"],
   "verify-recovery": ["report", "tickets", "audit"],
+  revisit: ["report", "revisit", "cutoff", "output"],
+  "verify-revisit": ["report", "revisit", "audit"],
+  "revisit-changes": ["before", "after"], "revisit-public": ["audit"],
   changes: ["before", "after"], triage: ["report", "room"], followup: ["before", "after"],
   schedule: ["report", "plan", "cutoff", "output"], "verify-schedule": ["report", "plan", "schedule"],
   "compare-schedules": ["before", "after"],
@@ -69,6 +73,15 @@ async function main([name, ...args]: string[]) {
     return parsed.values.output ? issueRecovery(report, tickets, cutoff, parsed.values.output) : recovery(report, tickets, cutoff);
   }
   if (name === "verify-recovery") return verifyRecovery(get("report"), get("tickets"), get("audit"));
+  if (name === "revisit") {
+    const cutoff = number(get("cutoff"), "revisit cutoff");
+    return parsed.values.output
+      ? issueRevisit(get("report"), get("revisit"), cutoff, parsed.values.output)
+      : revisit(get("report"), get("revisit"), cutoff);
+  }
+  if (name === "verify-revisit") return verifyRevisit(get("report"), get("revisit"), get("audit"));
+  if (name === "revisit-changes") return revisitChanges(get("before"), get("after"));
+  if (name === "revisit-public") return revisitPublic(get("audit"));
   if (name === "schedule") {
     const cutoff = number(get("cutoff"), "programme cutoff");
     const report = get("report");
