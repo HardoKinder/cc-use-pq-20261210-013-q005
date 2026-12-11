@@ -6,6 +6,7 @@ import { compareSchedules, issueSchedule, verifySchedule } from "./programme-arc
 import { followup, triage } from "./triage.js";
 import { issueVenue, venueReview, verifyVenue } from "./screen-log.js";
 import { issueRecovery, recovery, verifyRecovery } from "./recovery-cases.js";
+import { compareRevisits, issueRevisit, revisit, revisitPublic, verifyRevisit } from "./revisit.js";
 import { auditIntake } from "./intake-audit.js";
 import { changes } from "./reconciliation.js";
 import { key, time } from "./activity.js";
@@ -17,6 +18,9 @@ const commands: Record<string, string[]> = {
   "verify-venue": ["schedule", "log", "audit"],
   recover: ["report", "tickets", "cutoff", "output"],
   "verify-recovery": ["report", "tickets", "audit"],
+  revisit: ["report", "revisits", "cutoff", "output", "baseline"],
+  "verify-revisit": ["report", "revisits", "audit", "baseline"],
+  "compare-revisits": ["before", "after"], "revisit-public": ["audit"],
   changes: ["before", "after"], triage: ["report", "room"], followup: ["before", "after"],
   schedule: ["report", "plan", "cutoff", "output"], "verify-schedule": ["report", "plan", "schedule"],
   "compare-schedules": ["before", "after"],
@@ -69,6 +73,18 @@ async function main([name, ...args]: string[]) {
     return parsed.values.output ? issueRecovery(report, tickets, cutoff, parsed.values.output) : recovery(report, tickets, cutoff);
   }
   if (name === "verify-recovery") return verifyRecovery(get("report"), get("tickets"), get("audit"));
+  if (name === "revisit") {
+    const cutoff = number(get("cutoff"), "revisit cutoff");
+    const baseline = parsed.values.baseline;
+    return parsed.values.output
+      ? issueRevisit(get("report"), get("revisits"), cutoff, parsed.values.output, baseline)
+      : revisit(get("report"), get("revisits"), cutoff, baseline);
+  }
+  if (name === "verify-revisit") {
+    return verifyRevisit(get("report"), get("revisits"), get("audit"), parsed.values.baseline);
+  }
+  if (name === "compare-revisits") return compareRevisits(get("before"), get("after"));
+  if (name === "revisit-public") return revisitPublic(get("audit"));
   if (name === "schedule") {
     const cutoff = number(get("cutoff"), "programme cutoff");
     const report = get("report");
